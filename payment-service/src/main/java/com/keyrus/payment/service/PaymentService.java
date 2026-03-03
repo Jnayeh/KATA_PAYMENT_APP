@@ -11,6 +11,8 @@ import com.keyrus.payment.domain.response.PaymentScheduleResponse;
 import com.keyrus.payment.repository.OrderRepository;
 import com.keyrus.payment.repository.PaymentScheduleRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -30,8 +32,14 @@ public class PaymentService {
     
     private final OrderRepository orderRepository;
     private final PaymentScheduleRepository paymentScheduleRepository;
-    private final PaymentScheduleMapper scheduleMapper;
-    
+
+    private PaymentScheduleMapper scheduleMapper;
+
+    @Autowired
+    public void setScheduleMapper(@Qualifier("paymentScheduleMapperImpl") PaymentScheduleMapper scheduleMapper) {
+        this.scheduleMapper = scheduleMapper;
+    }
+
     @Value("${payment.installment.max}")
     private BigDecimal installmentThreshold;
 

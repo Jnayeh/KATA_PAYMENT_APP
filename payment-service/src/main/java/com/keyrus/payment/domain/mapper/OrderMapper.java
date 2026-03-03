@@ -5,7 +5,7 @@ import com.keyrus.payment.domain.dto.OrderDTO;
 import com.keyrus.payment.domain.entities.Order;
 import org.mapstruct.*;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring")
 public interface OrderMapper {
 
     Order toEntity(OrderDTO orderDTO);
