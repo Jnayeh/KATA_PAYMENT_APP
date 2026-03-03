@@ -36,6 +36,11 @@ class ApiService {
         return response.data;
     }
 
+    async processPayment(paymentData: PaymentOptionRequest): Promise<PaymentScheduleResponse> {
+        const response = await this.api.post<PaymentScheduleResponse>('/payments/process', paymentData);
+        return response.data;
+    }
+
     async markAsPaid(scheduleId: number): Promise<PaymentScheduleDTO> {
         const response = await this.api.put<PaymentScheduleDTO>(`/payments/schedules/${scheduleId}/pay`);
         return response.data;

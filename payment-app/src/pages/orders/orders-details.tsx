@@ -52,7 +52,7 @@ const OrderDetails = () => {
                     ← Back to Orders
                 </Link>
                 <Link
-                    to="/process-payment"
+                    to={`/orders/process-payment/${order.id}`}
                     className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition"
                 >
                     Process Payment

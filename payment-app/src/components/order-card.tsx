@@ -13,8 +13,7 @@ const OrderCard = ({ order , children}: PropsWithChildren<{ order: OrderDTO }>) 
                     <span className="text-green-600 font-semibold ml-1">${order.totalAmount?.toFixed(2)}</span>
                 </p>
                 <div className="flex items-center">
-                    <span className="font-medium  mr-2">Status: </span>
-                    status={order.status}
+                    <span className="font-medium  mr-2">Status: {order.status}</span>
                 </div>
                 <p><span className="font-medium ">Created:</span> {new Date(order.createdAt).toLocaleDateString()}</p>
             </div>
