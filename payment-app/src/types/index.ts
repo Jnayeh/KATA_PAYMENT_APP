@@ -18,7 +18,7 @@ export interface OrderRequest {
 }
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'OVERDUE';
-export type PaymentMethod = 'THREE_INSTALLMENTS' | 'FOUR_INSTALLMENTS' | 'BANK_TRANSFER';
+export type PaymentMethod = 'THREE_INSTALLMENTS' | 'FOUR_INSTALLMENTS' | 'BANK_TRANSFER' | 'NONE';
 
 export interface PaymentScheduleDTO {
     id: number;

@@ -4,6 +4,7 @@ import type {
 } from '../types';
 console.log('All Vite env vars:', import.meta.env);
 const VITE_API_URL = import.meta.env.VITE_API_URL ?? "NOTSET";
+
 class ApiService {
     private api: AxiosInstance;
     constructor() {

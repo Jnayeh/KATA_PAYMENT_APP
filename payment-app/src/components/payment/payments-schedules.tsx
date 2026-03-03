@@ -3,7 +3,7 @@ import {api} from "../../services/api-service.ts";
 import ScheduleRow from "./schedule-row.tsx";
 
 interface PaymentSchedulesProps {
-    orderId?: string | undefined
+    orderId?: string
 }
 
 const PaymentSchedules = ({orderId}: PaymentSchedulesProps) => {
@@ -11,6 +11,7 @@ const PaymentSchedules = ({orderId}: PaymentSchedulesProps) => {
     const markAsPaidMutation = useMutation({
         mutationFn: (scheduleId: number) => api.markAsPaid(scheduleId),
         onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: ['orders']});
             queryClient.invalidateQueries({queryKey: ['schedules', orderId]});
         },
     });
