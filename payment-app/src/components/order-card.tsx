@@ -1,7 +1,8 @@
 import {Link} from "react-router-dom";
 import type {OrderDTO} from "../types";
+import type {PropsWithChildren} from "react";
 
-const OrderCard: React.FC<{ order: OrderDTO }> = ({ order }) => {
+const OrderCard = ({ order , children}: PropsWithChildren<{ order: OrderDTO }>) => {
     return (
         <div className="border min-w-64 border-gray-200 rounded-lg p-5 hover:shadow-lg transition-shadow bg-foreground">
             <h3 className="text-xl font-semibold  mb-3">Order #{order.id}</h3>
@@ -18,21 +19,26 @@ const OrderCard: React.FC<{ order: OrderDTO }> = ({ order }) => {
                 <p><span className="font-medium ">Created:</span> {new Date(order.createdAt).toLocaleDateString()}</p>
             </div>
 
-            <div className="mt-4 flex gap-2">
-                <Link
-                    to={`/orders/${order.id}`}
-                    className="flex-1 text-center p-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition"
-                >
-                    View Details
-                </Link>
-                <Link
-                    to={`/orders/${order.id}/schedules`}
-                    className="flex-1 text-center p-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition"
-                >
-                    Schedules
-                </Link>
-            </div>
+            {children}
         </div>
     );
 };
+export const OrderCardButtons = ({ order}: { order: OrderDTO }) => {
+    return(
+        <div className="mt-4 flex gap-2">
+            <Link
+                to={`/orders/${order.id}`}
+                className="flex-1 text-center p-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition"
+            >
+                View Details
+            </Link>
+            <Link
+                to={`/orders/${order.id}/schedules`}
+                className="flex-1 text-center p-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition"
+            >
+                Schedules
+            </Link>
+        </div>
+    )
+}
 export default OrderCard;
