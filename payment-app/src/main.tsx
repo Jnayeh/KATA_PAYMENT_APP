@@ -1,24 +1,30 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import {StrictMode} from 'react'
+import {createRoot} from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import {BrowserRouter, Routes, Route, Navigate} from 'react-router-dom';
 import NotFound from "./pages/404.tsx";
 import Orders from "./pages/orders/orders.tsx";
 import OrderDetails from "./pages/orders/orders-details.tsx";
 import Home from "./pages/home.tsx";
+import queryClient from "./providers/query-client.tsx";
+import {QueryClientProvider, ReactQueryDevtools} from "@tanstack/react-query";
+
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-      <BrowserRouter>
-          <Routes>
-              <Route path="/" element={<App />}>
-                  <Route index element={<Home/>} />
-                  <Route path="orders" element={<Orders/>} />
-                  <Route path="orders/:orderId" element={<OrderDetails />} />
-              </Route>
-              <Route path="/404" element={<NotFound/>} />
-              <Route path="*" element={<Navigate to="/404" replace />} />
-          </Routes>
-      </BrowserRouter>
-  </StrictMode>,
+    <StrictMode>
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/" element={<App/>}>
+                        <Route index element={<Home/>}/>
+                        <Route path="orders" element={<Orders/>}/>
+                        <Route path="orders/:orderId" element={<OrderDetails/>}/>
+                    </Route>
+                    <Route path="/404" element={<NotFound/>}/>
+                    <Route path="*" element={<Navigate to="/404" replace/>}/>
+                </Routes>
+            </BrowserRouter>
+        <ReactQueryDevtools initialIsOpen={false} />
+        </QueryClientProvider>
+    </StrictMode>,
 )

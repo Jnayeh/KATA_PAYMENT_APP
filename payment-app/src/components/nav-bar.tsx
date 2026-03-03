@@ -14,8 +14,8 @@ export default function Navbar() {
             <ul>
                 {links.map(link => {
                     return (
-                        <li key={link.key} className="bg-gray-100 dark:bg-zinc-700 text-center font-bold p-2 rounded-md m-2">
-                            <Link to={link.ref}>{link.label}</Link>
+                        <li key={link.key} className="bg-gray-100 dark:bg-zinc-700 font-bold rounded-md m-2">
+                            <Link to={link.ref} className="w-full h-full p-2 text-center block">{link.label}</Link>
                         </li>
                     )
                 })}

@@ -3,7 +3,7 @@ import type {
     OrderDTO,
 } from '../types';
 
-class Index {
+class ApiService {
     private api: AxiosInstance;
 
     constructor() {
@@ -32,4 +32,4 @@ class Index {
 
 }
 
-export const api = new Index();
+export const api = new ApiService();
