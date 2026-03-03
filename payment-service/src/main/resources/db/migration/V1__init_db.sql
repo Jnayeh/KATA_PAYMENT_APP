@@ -4,7 +4,8 @@ CREATE TABLE orders (
                         customer_email VARCHAR(255) NOT NULL,
                         total_amount DECIMAL(10,2) NOT NULL,
                         status VARCHAR(20) NOT NULL,
-                        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMP
 );
 
 CREATE TABLE payment_schedules (

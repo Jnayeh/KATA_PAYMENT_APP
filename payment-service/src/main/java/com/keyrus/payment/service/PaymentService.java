@@ -3,6 +3,7 @@ package com.keyrus.payment.service;
 import com.keyrus.payment.domain.dto.PaymentScheduleDTO;
 import com.keyrus.payment.domain.entities.Order;
 import com.keyrus.payment.domain.entities.PaymentSchedule;
+import com.keyrus.payment.domain.enums.OrderStatus;
 import com.keyrus.payment.domain.enums.PaymentOption;
 import com.keyrus.payment.domain.enums.PaymentStatus;
 import com.keyrus.payment.domain.mapper.PaymentScheduleMapper;
@@ -24,7 +25,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.keyrus.payment.feature.feescalculation.FeesCalculations.*;
+import static com.keyrus.payment.feature.feescalculation.FeesCalculations.calculateAmountByInstallment;
+import static com.keyrus.payment.feature.feescalculation.FeesCalculations.calculateTotalWithFees;
 
 @Service
 @RequiredArgsConstructor
@@ -50,16 +52,14 @@ public class PaymentService {
     
     @Value("${payment.fee.bank.transfer}")
     private BigDecimal bankTransferFee;
-    
+
     public Mono<PaymentScheduleResponse> processPayment(PaymentOptionRequest request) {
 
         return orderRepository.findById(request.getOrderId())
             .switchIfEmpty(Mono.error(new RuntimeException("Order not found")))
             .flatMap(order -> {
-                if (order.getTotalAmount().compareTo(installmentThreshold) > 0 && PaymentOption.BANK_TRANSFER.equals(request.getPaymentMethod())) {
-                    return Mono.error(new RuntimeException(
-                        String.format("The payment must be on multiple installment payments for orders over €%s", installmentThreshold)
-                    ));
+                if (OrderStatus.PAID.equals(order.getStatus())) {
+                    return Mono.error(new RuntimeException(String.format("This order is already paid")));
                 }
                 return switch (request.getPaymentMethod()) {
                     case BANK_TRANSFER -> processBankTransfer(order);
@@ -117,6 +117,11 @@ public class PaymentService {
     }
 
     private Mono<PaymentScheduleResponse> processBankTransfer(Order order) {
+        if (order.getTotalAmount().compareTo(installmentThreshold) > 0) {
+            return Mono.error(new RuntimeException(
+                String.format("The payment must be on multiple installment payments for orders over €%s", installmentThreshold)
+            ));
+        }
         BigDecimal totalWithFee = order.getTotalAmount().add(bankTransferFee);
         
         PaymentSchedule schedule = PaymentSchedule.builder()
@@ -151,9 +156,37 @@ public class PaymentService {
         return paymentScheduleRepository.findById(scheduleId)
             .switchIfEmpty(Mono.error(new RuntimeException("Payment schedule not found")))
             .flatMap(schedule -> {
+                if (PaymentStatus.PAID.equals(schedule.getStatus())) {
+                    return Mono.error(new RuntimeException(String.format("This payment is paid")));
+                }
                 schedule.setStatus(PaymentStatus.PAID);
                 schedule.setPaidAt(LocalDateTime.now());
                 return paymentScheduleRepository.save(schedule).map(scheduleMapper::toDto);
+            }).flatMap(this::updateOrderIfAllPaymentsArePaid);
+    }
+
+    private Mono<PaymentScheduleDTO> updateOrderIfAllPaymentsArePaid(PaymentScheduleDTO justPaid) {
+        return paymentScheduleRepository.findByOrderId(justPaid.getOrderId()).collectList()
+            .flatMap(payments -> {
+                if (payments.stream().allMatch(p -> PaymentStatus.PAID.equals(p.getStatus()))) {
+                    return orderRepository.findById(justPaid.getOrderId())
+                        .flatMap(order -> {
+                            order.setStatus(OrderStatus.PAID);
+                            return orderRepository.save(order);
+                        })
+                        .thenReturn(justPaid);
+
+                } else if (PaymentStatus.PAID.equals(justPaid.getStatus())) {
+                    return orderRepository.findById(justPaid.getOrderId())
+                        .flatMap(order -> {
+                            order.setStatus(OrderStatus.PARTIAL);
+                            return orderRepository.save(order);
+                        })
+                        .thenReturn(justPaid);
+                }
+                return Mono.just(justPaid);
             });
     }
+
+
 }
