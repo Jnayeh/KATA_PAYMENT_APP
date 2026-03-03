@@ -21,7 +21,7 @@ public class OrderController {
     
     private final OrderService orderService;
 
-    @PostMapping("/orders")
+    @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<OrderDTO> createOrder(@Valid @RequestBody OrderRequest request) {
         return orderService.createOrder(request);

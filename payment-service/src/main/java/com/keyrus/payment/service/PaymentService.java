@@ -17,7 +17,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -47,7 +46,7 @@ public class PaymentService {
         return orderRepository.findById(request.getOrderId())
             .switchIfEmpty(Mono.error(new RuntimeException("Order not found")))
             .flatMap(order -> {
-                if (order.getTotalAmount().compareTo(installmentThreshold) > 0) {
+                if (order.getTotalAmount().compareTo(installmentThreshold) > 0 && PaymentOption.BANK_TRANSFER.equals(request.getPaymentMethod())) {
                     return Mono.error(new RuntimeException(
                         String.format("The payment must be on multiple installment payments for orders over €%s", installmentThreshold)
                     ));
@@ -70,10 +69,11 @@ public class PaymentService {
                 String.format("Order amount must be at least €%s for installment payments", installmentThreshold)
             ));
         }
-        int installments = option.value;
+        int installments = option.installments;
         BigDecimal totalWithFees = calculateTotalWithFees(order.getTotalAmount(), feePercentage);
-        BigDecimal installmentAmount = totalWithFees.divide(BigDecimal.valueOf(installments), 3, RoundingMode.HALF_UP);
-        BigDecimal feeAmount = totalWithFees.subtract(order.getTotalAmount());
+        BigDecimal installmentAmount = calculateAmountByInstallment(totalWithFees, installments);
+        BigDecimal totalFees = totalWithFees.subtract(order.getTotalAmount());
+        BigDecimal feesByInstallment = calculateAmountByInstallment(totalFees, installments);
         
         List<PaymentSchedule> schedules = new ArrayList<>();
         LocalDate dueDate = LocalDate.now();
@@ -85,7 +85,7 @@ public class PaymentService {
                 .installmentNumber(i)
                 .dueDate(dueDate)
                 .amount(installmentAmount)
-                .feeAmount(installments == 1 ? feeAmount : BigDecimal.ZERO)
+                .feeAmount(feesByInstallment)
                 .status(PaymentStatus.PENDING)
                 .paymentOption(option)
                 .createdAt(LocalDateTime.now())
@@ -99,13 +99,13 @@ public class PaymentService {
                 .orderId(order.getId())
                 .totalAmount(order.getTotalAmount())
                 .totalWithFees(totalWithFees)
-                .feeAmount(feeAmount)
+                .feeAmount(totalFees)
                 .installments(installments)
                 .paymentSchedules(savedSchedules.stream().map(scheduleMapper::toDto).toList())
                 .message("Payment schedule created successfully")
                 .build());
     }
-    
+
     private Mono<PaymentScheduleResponse> processBankTransfer(Order order) {
         BigDecimal totalWithFee = order.getTotalAmount().add(bankTransferFee);
         
@@ -131,12 +131,6 @@ public class PaymentService {
                 .paymentSchedules(List.of(scheduleMapper.toDto(savedSchedule)))
                 .message("Bank transfer payment scheduled")
                 .build());
-    }
-    
-    private BigDecimal calculateTotalWithFees(BigDecimal amount, BigDecimal feePercentage) {
-        BigDecimal fee = amount.multiply(feePercentage)
-            .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        return amount.add(fee);
     }
     
     public Flux<PaymentScheduleDTO> getPaymentSchedules(Long orderId) {
