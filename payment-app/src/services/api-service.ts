@@ -1,6 +1,6 @@
 import axios, {type AxiosInstance, AxiosError } from 'axios';
 import type {
-    OrderDTO, OrderRequest,
+    OrderDTO, OrderRequest, PaymentOptionRequest, PaymentScheduleDTO, PaymentScheduleResponse,
 } from '../types';
 console.log('All Vite env vars:', import.meta.env);
 const VITE_API_URL = import.meta.env.VITE_API_URL ?? "NOTSET";
@@ -29,6 +29,15 @@ class ApiService {
     }
     async createOrder(orderData: OrderRequest): Promise<OrderDTO> {
         const response = await this.api.post<OrderDTO>('/orders', orderData);
+        return response.data;
+    }
+    async getPaymentSchedules(orderId: number): Promise<PaymentScheduleDTO[]> {
+        const response = await this.api.get<PaymentScheduleDTO[]>(`/payments/orders/${orderId}/schedules`);
+        return response.data;
+    }
+
+    async markAsPaid(scheduleId: number): Promise<PaymentScheduleDTO> {
+        const response = await this.api.put<PaymentScheduleDTO>(`/payments/schedules/${scheduleId}/pay`);
         return response.data;
     }
 }

@@ -43,7 +43,7 @@ body {
   --foreground: #d8d8d8;
   --accent: #0000ff;
   --primary: #575757;
-  --secondary: #ffa500;
+  --secondary: #00ff15;
   --border: #5e5e5e;
   --ring: #0000ff;
 }
@@ -57,7 +57,7 @@ body {
   --foreground: #252525;
   --accent: #add8e6;
   --primary: #b6b6b6;
-  --secondary: #c3852b;
+  --secondary: #30c32b;
   --border: #4b5563;
   --ring: #add8e6;
 }

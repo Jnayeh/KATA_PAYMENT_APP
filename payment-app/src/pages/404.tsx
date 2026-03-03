@@ -7,7 +7,7 @@ export default function NotFound() {
             <h1 className="text-4xl text-center font-bold">
                 PAGE NOT FOUND
             </h1>
-            <button onClick={() => {navigate(-1)}} className="bg-amber-600 text-gray-100 px-4 py-2 rounded-md">
+            <button onClick={() => {navigate(-1)}} className="bg-secondary px-4 py-2 rounded-md">
                 Go back
             </button>
         </main>

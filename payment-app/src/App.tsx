@@ -8,7 +8,7 @@ function App() {
     <>
     <div className="flex flex-row flex-nowrap items-center justify-center h-screen">
       <Navbar/>
-      <main className="bg-background w-2/3 h-screen">
+      <main className="bg-background w-2/3 min-h-screen h-full overflow-y-auto ">
         <Outlet/>
       </main>
     </div>
