@@ -1,4 +1,4 @@
-// Order Types
+
 export type OrderStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'CANCELLED';
 
 export interface OrderDTO {
@@ -17,7 +17,6 @@ export interface OrderRequest {
     totalAmount: number;
 }
 
-// Payment Types
 export type PaymentStatus = 'PENDING' | 'PAID' | 'OVERDUE';
 export type PaymentMethod = 'THREE_INSTALLMENTS' | 'FOUR_INSTALLMENTS' | 'BANK_TRANSFER';
 
@@ -49,13 +48,11 @@ export interface PaymentScheduleResponse {
     message?: string;
 }
 
-// API Error Type
 export interface ApiError {
     message: string;
     status?: number;
 }
 
-// Component Props Types
 export interface LayoutProps {
     children?: React.ReactNode;
 }

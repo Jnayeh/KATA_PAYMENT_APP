@@ -7,9 +7,10 @@ import NotFound from "./pages/404.tsx";
 import Orders from "./pages/orders/orders.tsx";
 import OrderDetails from "./pages/orders/orders-details.tsx";
 import Home from "./pages/home.tsx";
-import queryClient from "./providers/query-client.tsx";
-import {QueryClientProvider, ReactQueryDevtools} from "@tanstack/react-query";
-
+import queryClient from "./services/query-client.tsx";
+import {QueryClientProvider } from "@tanstack/react-query";
+import {ReactQueryDevtools} from "@tanstack/react-query-devtools";
+import CreateOrder from "./pages/orders/create-order.tsx";
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
                         <Route index element={<Home/>}/>
                         <Route path="orders" element={<Orders/>}/>
                         <Route path="orders/:orderId" element={<OrderDetails/>}/>
+                        <Route path="create-order" element={<CreateOrder />} />
                     </Route>
                     <Route path="/404" element={<NotFound/>}/>
                     <Route path="*" element={<Navigate to="/404" replace/>}/>
